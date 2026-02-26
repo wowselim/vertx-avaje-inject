@@ -2,7 +2,6 @@ package co.selim.vertx_avaje_inject;
 
 import co.selim.vertx_avaje_inject.email.EmailVerticle;
 import co.selim.vertx_avaje_inject.web.HttpVerticle;
-import io.avaje.config.Config;
 import io.avaje.inject.BeanScope;
 import io.vertx.core.Deployable;
 import io.vertx.core.DeploymentOptions;
@@ -47,7 +46,10 @@ public class Application {
       .onFailure(t -> {
         LOG.error("Deployment failed", t);
         vertx.close();
-      });
+      })
+      .toCompletionStage()
+      .toCompletableFuture()
+      .join();
   }
 
   public static void main(String[] args) {

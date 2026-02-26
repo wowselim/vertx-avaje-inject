@@ -3,8 +3,6 @@ package co.selim.vertx_avaje_inject;
 import io.avaje.config.Config;
 import io.avaje.jsonb.Jsonb;
 import io.restassured.RestAssured;
-import io.restassured.config.ConnectionConfig;
-import io.restassured.config.EncoderConfig;
 import io.restassured.mapper.ObjectMapper;
 import io.restassured.mapper.ObjectMapperDeserializationContext;
 import io.restassured.mapper.ObjectMapperSerializationContext;
@@ -47,6 +45,9 @@ public class IntegrationTest {
 
   @AfterEach
   public void afterEach(Vertx vertx) {
-    vertx.close();
+    vertx.close()
+      .toCompletionStage()
+      .toCompletableFuture()
+      .join();
   }
 }
