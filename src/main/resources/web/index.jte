@@ -1,2 +1,4 @@
+@param String name
+
 <link rel="stylesheet" href="/index.css">
-<h1>Hello</h1>
+<h1>Hello ${name}</h1>

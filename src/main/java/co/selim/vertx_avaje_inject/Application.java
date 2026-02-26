@@ -2,6 +2,7 @@ package co.selim.vertx_avaje_inject;
 
 import co.selim.vertx_avaje_inject.email.EmailVerticle;
 import co.selim.vertx_avaje_inject.web.HttpVerticle;
+import io.avaje.config.Config;
 import io.avaje.inject.BeanScope;
 import io.vertx.core.Deployable;
 import io.vertx.core.DeploymentOptions;
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 public class Application {
 
   private static final Logger LOG = LoggerFactory.getLogger(Application.class);
-  private static final int cpuCount = Runtime.getRuntime().availableProcessors();
+  private static final int CPU_COUNT = Runtime.getRuntime().availableProcessors();
 
   public void start(Vertx vertx) {
     BeanScope beanScope = BeanScope.builder()
@@ -29,7 +30,7 @@ public class Application {
       HttpVerticle.class,
       EmailVerticle.class
     );
-    DeploymentOptions deploymentOptions = new DeploymentOptions().setInstances(cpuCount);
+    DeploymentOptions deploymentOptions = new DeploymentOptions().setInstances(CPU_COUNT);
 
     List<Future<?>> deployments = deployables
       .stream()

@@ -14,6 +14,7 @@ public class UserApiTest extends IntegrationTest {
       .get("/api/users")
       .then()
       .assertThat()
+      .statusCode(200)
       .body("size()", is(2));
   }
 
@@ -23,6 +24,7 @@ public class UserApiTest extends IntegrationTest {
       .get("/api/users/2")
       .then()
       .assertThat()
+      .statusCode(200)
       .body("id", is(2))
       .body("name", is("Jane Doe"));
   }
@@ -30,11 +32,12 @@ public class UserApiTest extends IntegrationTest {
   @Test
   public void testSave() {
     RestAssured.given()
-      .body(new NewAccount("Chuck Norris"), objectMapper)
+      .body(new NewAccount("Chuck Norris"))
       .when()
       .post("/api/users")
       .then()
       .assertThat()
+      .statusCode(201)
       .body("id", is(3))
       .body("name", is("Chuck Norris"));
   }
@@ -42,7 +45,7 @@ public class UserApiTest extends IntegrationTest {
   @Test
   public void testSaveInvalidName() {
     RestAssured.given()
-      .body(new NewAccount(""), objectMapper)
+      .body(new NewAccount(""))
       .when()
       .post("/api/users")
       .then()

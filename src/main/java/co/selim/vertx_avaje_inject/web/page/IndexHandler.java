@@ -15,7 +15,11 @@ public class IndexHandler implements HttpHandler.WebHandler {
   public void init(Router router) {
     router.get("/")
       .handler(ctx -> {
-        respondWithHtml(ctx, "index", Map.of());
+        String name = ctx.queryParam("name").stream()
+          .findFirst()
+          .orElse("World");
+
+        respondWithHtml(ctx, "index", Map.of("name", name));
       });
   }
 }

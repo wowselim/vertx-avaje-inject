@@ -27,8 +27,10 @@ public class AccountHandler implements HttpHandler.ApiHandler {
   public void init(Router router) {
     router.get("/users")
       .handler(this::getAll);
+
     router.get("/users/:id")
       .handler(this::getById);
+
     router.post("/users")
       .handler(BodyHandler.create(false))
       .handler(this::save);

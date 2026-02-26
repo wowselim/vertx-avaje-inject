@@ -1,13 +1,17 @@
 package co.selim.vertx_avaje_inject.web;
 
+import gg.jte.CodeResolver;
 import gg.jte.ContentType;
 import gg.jte.TemplateEngine;
 import gg.jte.output.Utf8ByteOutput;
+import gg.jte.resolve.DirectoryCodeResolver;
+import io.avaje.config.Config;
 import io.avaje.jsonb.Jsonb;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.ext.web.RoutingContext;
 
+import java.nio.file.Path;
 import java.util.Map;
 
 public final class RoutingContexts {
@@ -18,9 +22,17 @@ public final class RoutingContexts {
     HttpHeaders.createOptimized("text/html; charset=utf-8");
 
   private static final Jsonb jsonb = Jsonb.instance();
-  private static final TemplateEngine templateEngine = TemplateEngine.createPrecompiled(ContentType.Html);
+  private static final TemplateEngine templateEngine;
 
   static {
+    boolean precompileTemplates = Config.getAsOptional("jte.precompiled", Boolean::parseBoolean)
+      .orElse(true);
+    if(precompileTemplates) {
+      templateEngine = TemplateEngine.createPrecompiled(ContentType.Html);
+    } else {
+      CodeResolver codeResolver = new DirectoryCodeResolver(Path.of("src/main/resources/web"));
+      templateEngine = TemplateEngine.create(codeResolver, ContentType.Html);
+    }
     templateEngine.setBinaryStaticContent(true);
   }
 

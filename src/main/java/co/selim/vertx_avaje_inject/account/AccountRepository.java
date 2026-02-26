@@ -5,16 +5,18 @@ import jakarta.inject.Singleton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Singleton
 public class AccountRepository {
 
-  private final List<Account> accounts = new ArrayList<>(
-    List.of(
-      new Account(1, "John Doe"),
-      new Account(2, "Jane Doe")
-    )
-  );
+  private final AtomicLong NEXT_ID = new AtomicLong(1);
+  private final List<Account> accounts = new ArrayList<>();
+
+  public AccountRepository() {
+    save(new NewAccount("John Doe"));
+    save(new NewAccount("Jane Doe"));
+  }
 
   public Optional<Account> findById(long id) {
     return accounts.stream()
@@ -27,12 +29,7 @@ public class AccountRepository {
   }
 
   public Account save(NewAccount newAccount) {
-    long maxId = accounts.stream()
-      .map(Account::id)
-      .max(Long::compare)
-      .orElse(0L);
-
-    Account account = new Account(maxId + 1, newAccount.name());
+    Account account = new Account(NEXT_ID.getAndIncrement(), newAccount.name());
     accounts.add(account);
     return account;
   }
