@@ -6,7 +6,7 @@ import io.vertx.core.Handler;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.inject.Singleton;
 
-import static co.selim.vertx_avaje_inject.web.RoutingContexts.respondWithJson;
+import static co.selim.vertx_avaje_inject.web.Response.response;
 
 @Singleton
 public class ApiFailureHandler implements Handler<RoutingContext> {
@@ -19,9 +19,15 @@ public class ApiFailureHandler implements Handler<RoutingContext> {
 
     Throwable failure = ctx.failure();
     if (failure instanceof ConstraintViolationException cve) {
-      respondWithJson(ctx, 400, new ErrorResponse(400, cve.violations().toString()));
+      response(ctx)
+        .status(400)
+        .entity(new ErrorResponse(400, cve.violations().toString()))
+        .send();
     } else {
-      respondWithJson(ctx, 500, new ErrorResponse(500, failure.getMessage()));
+      response(ctx)
+        .status(500)
+        .entity(new ErrorResponse(500, failure.getMessage()))
+        .send();
     }
   }
 }

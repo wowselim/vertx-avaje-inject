@@ -6,7 +6,7 @@ import jakarta.inject.Singleton;
 
 import java.util.Map;
 
-import static co.selim.vertx_avaje_inject.web.RoutingContexts.respondWithHtml;
+import static co.selim.vertx_avaje_inject.web.Template.template;
 
 @Singleton
 public class IndexHandler implements HttpHandler.WebHandler {
@@ -19,7 +19,9 @@ public class IndexHandler implements HttpHandler.WebHandler {
           .findFirst()
           .orElse("World");
 
-        respondWithHtml(ctx, "index", Map.of("name", name));
+        Map<String, Object> model = Map.of("name", name);
+        template("index", model)
+          .send(ctx);
       });
   }
 }

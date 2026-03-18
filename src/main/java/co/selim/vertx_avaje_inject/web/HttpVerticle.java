@@ -8,6 +8,7 @@ import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.FaviconHandler;
 import io.vertx.ext.web.handler.LoggerFormat;
 import io.vertx.ext.web.handler.LoggerHandler;
+import io.vertx.ext.web.handler.StaticHandler;
 import jakarta.inject.Inject;
 
 import java.util.Set;
@@ -37,7 +38,8 @@ public class HttpVerticle extends VerticleBase {
       .handler(LoggerHandler.create(LoggerFormat.TINY));
 
     router.get()
-      .handler(FaviconHandler.create(vertx));
+      .handler(FaviconHandler.create(vertx))
+      .handler(StaticHandler.create("styles"));
 
     Router apiRouter = Router.router(vertx);
     apiRouter.route()

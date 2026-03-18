@@ -9,8 +9,8 @@ import io.vertx.ext.web.handler.BodyHandler;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
-import static co.selim.vertx_avaje_inject.web.RoutingContexts.getBodyAsPojo;
-import static co.selim.vertx_avaje_inject.web.RoutingContexts.respondWithJson;
+import static co.selim.vertx_avaje_inject.web.Request.request;
+import static co.selim.vertx_avaje_inject.web.Response.response;
 
 @Singleton
 public class AccountHandler implements HttpHandler.ApiHandler {
@@ -37,24 +37,31 @@ public class AccountHandler implements HttpHandler.ApiHandler {
   }
 
   private void getAll(RoutingContext routingContext) {
-    respondWithJson(routingContext, accountRepository.findAll());
+    response(routingContext)
+      .status(200)
+      .entity(accountRepository.findAll())
+      .send();
   }
 
   private void getById(RoutingContext routingContext) {
     long id = Long.parseLong(routingContext.pathParam("id"));
     accountRepository.findById(id)
       .ifPresentOrElse(
-        p -> respondWithJson(routingContext, p),
-        () -> routingContext.response().setStatusCode(404).end()
+        p -> response(routingContext).entity(p).send(),
+        () -> response(routingContext).status(404).send()
       );
   }
 
   private void save(RoutingContext routingContext) {
-    NewAccount newAccount = getBodyAsPojo(routingContext, NewAccount.class);
+    NewAccount newAccount = request(routingContext)
+      .getBodyAsPojo(NewAccount.class);
     validator.validate(newAccount);
     Account account = accountRepository.save(newAccount);
-    routingContext.response().putHeader(HttpHeaders.LOCATION, "/users/" + account.id());
-    respondWithJson(routingContext, 201, account);
+    response(routingContext)
+      .header(HttpHeaders.LOCATION, "/users/" + account.id())
+      .status(201)
+      .entity(account)
+      .send();
     routingContext.vertx().eventBus().send("account.created", account.id());
   }
 }
