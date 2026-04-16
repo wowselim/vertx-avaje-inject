@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@kitbag/router": "^0.24.1",
     "vue": "^3.5.32"
   },
   "devDependencies": {
