@@ -16,6 +16,8 @@
     <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
     <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
     <exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
+    <node.version>v24.15.0</node.version>
+    <pnpm.version>10.33.0</pnpm.version>
     <maven.compiler.proc>full</maven.compiler.proc>
 
     <vertx.version>5.0.8</vertx.version>
@@ -157,8 +159,8 @@
               <goal>install-node-and-pnpm</goal>
             </goals>
             <configuration>
-              <nodeVersion>v24.15.0</nodeVersion>
-              <pnpmVersion>10.33.0</pnpmVersion>
+              <nodeVersion>${node.version}</nodeVersion>
+              <pnpmVersion>${pnpm.version}</pnpmVersion>
             </configuration>
           </execution>
           <execution>
