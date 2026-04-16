@@ -12,6 +12,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+    <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
     <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
     <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
     <exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
@@ -26,7 +27,6 @@
     <junit-jupiter.version>6.0.3</junit-jupiter.version>
     <rest-assured.version>6.0.0</rest-assured.version>
     <jte.version>3.2.3</jte.version>
-    <dart-sass-maven-plugin.version>1.5.0</dart-sass-maven-plugin.version>
 
     <main.verticle>co.selim.vertx_avaje_inject.Application</main.verticle>
   </properties>
@@ -143,21 +143,42 @@
   <build>
     <plugins>
       <plugin>
-        <groupId>io.github.cleydyr</groupId>
-        <artifactId>dart-sass-maven-plugin</artifactId>
-        <version>${dart-sass-maven-plugin.version}</version>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>2.0.0</version>
         <configuration>
-          <version>1.97.3</version>
-          <inputFolder>src/main/resources/web</inputFolder>
-          <outputFolder>${project.build.outputDirectory}/styles</outputFolder>
+          <workingDirectory>src/frontend</workingDirectory>
+          <installDirectory>${project.build.directory}/frontend</installDirectory>
         </configuration>
         <executions>
           <execution>
-            <id>generate-css-using-sass</id>
-            <phase>generate-resources</phase>
+            <id>install node and pnpm</id>
             <goals>
-              <goal>compile-sass</goal>
+              <goal>install-node-and-pnpm</goal>
             </goals>
+            <configuration>
+              <nodeVersion>v24.15.0</nodeVersion>
+              <pnpmVersion>10.33.0</pnpmVersion>
+            </configuration>
+          </execution>
+          <execution>
+            <id>pnpm ci</id>
+            <goals>
+              <goal>pnpm</goal>
+            </goals>
+            <configuration>
+              <arguments>install --frozen-lockfile</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>pnpm build</id>
+            <goals>
+              <goal>pnpm</goal>
+            </goals>
+            <phase>generate-resources</phase>
+            <configuration>
+              <arguments>run build</arguments>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -166,7 +187,7 @@
         <artifactId>jte-maven-plugin</artifactId>
         <version>${jte.version}</version>
         <configuration>
-          <sourceDirectory>${project.basedir}/src/main/resources/web</sourceDirectory>
+          <sourceDirectory>${project.basedir}/src/main/resources/templates</sourceDirectory>
           <targetDirectory>${project.build.directory}/jte-classes</targetDirectory>
           <contentType>Html</contentType>
         </configuration>
@@ -215,6 +236,28 @@
               </transformers>
               <outputFile>${project.build.directory}/${project.artifactId}-${project.version}-fat.jar
               </outputFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>${maven-resources-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>copy-frontend-build</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/webroot</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>src/frontend/dist</directory>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
             </configuration>
           </execution>
         </executions>

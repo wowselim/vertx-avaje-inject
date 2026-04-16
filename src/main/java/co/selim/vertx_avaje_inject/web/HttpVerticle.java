@@ -17,17 +17,14 @@ import java.util.Set;
 public class HttpVerticle extends VerticleBase {
 
   private final Set<HttpHandler.ApiHandler> apiHandlers;
-  private final Set<HttpHandler.WebHandler> webHandlers;
   private final ApiFailureHandler apiFailureHandler;
 
   @Inject
   public HttpVerticle(
     Set<HttpHandler.ApiHandler> apiHandlers,
-    Set<HttpHandler.WebHandler> webHandlers,
     ApiFailureHandler apiFailureHandler
   ) {
     this.apiHandlers = apiHandlers;
-    this.webHandlers = webHandlers;
     this.apiFailureHandler = apiFailureHandler;
   }
 
@@ -36,10 +33,6 @@ public class HttpVerticle extends VerticleBase {
     Router router = Router.router(vertx);
     router.route()
       .handler(LoggerHandler.create(LoggerFormat.TINY));
-
-    router.get()
-      .handler(FaviconHandler.create(vertx))
-      .handler(StaticHandler.create("styles"));
 
     Router apiRouter = Router.router(vertx);
     apiRouter.route()
@@ -52,9 +45,8 @@ public class HttpVerticle extends VerticleBase {
       .route("/api/*")
       .subRouter(apiRouter);
 
-    webHandlers.forEach(handler ->
-      handler.init(router)
-    );
+    router.route()
+      .handler(StaticHandler.create());
 
     return vertx.createHttpServer()
       .requestHandler(router)

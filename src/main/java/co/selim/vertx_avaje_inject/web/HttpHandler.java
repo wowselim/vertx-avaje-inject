@@ -8,7 +8,4 @@ public interface HttpHandler {
 
   interface ApiHandler extends HttpHandler {
   }
-
-  interface WebHandler extends HttpHandler {
-  }
 }
